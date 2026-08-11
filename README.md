@@ -129,28 +129,8 @@ Machine: Windows 11, MinGW-w64 GCC 7.3.0, `-O2`. Your numbers will differ.
 | 4 | 64    | 107k/s | 0.56 ms | 1.11 ms | 2.14 ms |
 | 4 | 16384 | 132k/s | **129 ms** | 142 ms | 143 ms |
 
-Two effects worth being able to explain:
 
-1. **Bigger queue ⇒ *worse* latency, not better throughput** (classic
-   "bufferbloat"). Once the single matcher is saturated, a larger buffer just
-   lets a deeper backlog accumulate; each order then waits longer. `cap=64`
-   gives sub-millisecond p50; `cap=16384` gives a 129 ms p50 at essentially the
-   same throughput. **Queue capacity is a latency knob, not a throughput knob**,
-   as long as the consumer is the bottleneck.
-2. **More producers ⇒ lower throughput here.** The consumer is the bottleneck;
-   extra producers only add contention on the single queue mutex and more
-   context switching, so 1 producer (707k/s, near-SPSC) beats 2 (340k/s).
 
-## Deliverables map (per requirement doc)
-
-- ✅ C++17, CMake build (+ Make + PowerShell script)
-- ✅ From-scratch bounded blocking queue (mutex + 2 condvars, predicate loops)
-- ✅ Price-time-priority matching, partial fills, cancel via ID→location index
-- ✅ ≥2 producers, single matcher, clean shutdown (drain-then-exit)
-- ✅ Latency p50/p99/p999/max over ≥100k orders (shown: up to 1M)
-- ✅ Deterministic replay (seeded, hash-verified)
-- ✅ Unit tests with known sequences → known trades
-- ✅ Writeup: `docs/WRITEUP.md`
 
 Out of scope for v1 (per doc): lock-free queue, multi-symbol, networking,
 persistence, GUI.
